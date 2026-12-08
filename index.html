@@ -1,0 +1,1946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#04060f">
+<title>Mr / Omar Abd Al Hady — SHM Hunter Simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   BRAND TOKENS — swap these values to match your identity
+   ============================================================ */
+:root{
+  --brand-blue:#3BA7FF;
+  --brand-purple:#8B5CF6;
+  --brand-cyan:#22D3EE;
+  --brand-gold:#FFD166;
+  --brand-bg:#04060f;
+  --brand-panel:#0a1220;
+  --brand-text:#e8f1ff;
+  --brand-muted:#8fb3d9;
+  --font-display:'Orbitron','Rajdhani',system-ui,sans-serif;
+  --font-ui:'Rajdhani','Inter',system-ui,sans-serif;
+  --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --radius:18px;
+}
+
+/* ============================================================
+   RESET / BASE
+   ============================================================ */
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  min-height:100vh;
+  font-family:var(--font-body);
+  font-size:16px;
+  line-height:1.45;
+  color:var(--brand-text);
+  background:var(--brand-bg);
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+    radial-gradient(900px 620px at 12% -10%, rgba(59,167,255,.17), transparent 62%),
+    radial-gradient(820px 620px at 100% 0%, rgba(139,92,246,.16), transparent 58%),
+    radial-gradient(760px 520px at 50% 112%, rgba(34,211,238,.09), transparent 62%),
+    var(--brand-bg);
+}
+body::after{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(59,167,255,.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(59,167,255,.05) 1px, transparent 1px);
+  background-size:52px 52px;
+  -webkit-mask-image:radial-gradient(circle at 50% 28%, #000, transparent 82%);
+  mask-image:radial-gradient(circle at 50% 28%, #000, transparent 82%);
+}
+h1,h2,h3,h4,p{margin:0}
+button{font:inherit}
+a{color:inherit}
+::selection{background:rgba(59,167,255,.35);color:#fff}
+:focus-visible{outline:2px solid var(--brand-blue);outline-offset:3px}
+
+/* ============================================================
+   APP SHELL / TOP BAR
+   ============================================================ */
+.app{max-width:1520px;margin:0 auto;padding:18px 20px 30px}
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:18px;
+  padding:6px 0 16px;
+}
+.brand{min-width:0}
+.logo{
+  font-family:var(--font-display);
+  font-weight:900;
+  font-size:clamp(21px,2.35vw,33px);
+  line-height:1.08;
+  letter-spacing:.4px;
+  white-space:nowrap;
+}
+.logo .mr{color:#fff;text-shadow:0 0 20px rgba(59,167,255,.75)}
+.logo .name{
+  background:linear-gradient(92deg,#7dd3fc 0%,var(--brand-blue) 42%,#a78bfa 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 14px rgba(59,167,255,.5));
+}
+.tagline{
+  margin-top:5px;
+  font-family:var(--font-ui);
+  font-size:13px;font-weight:600;letter-spacing:2.6px;
+  color:#7f9cbf;text-transform:uppercase;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.top-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.phone{
+  display:inline-flex;align-items:center;gap:9px;
+  padding:10px 15px;border-radius:13px;
+  border:1px solid rgba(59,167,255,.32);
+  background:rgba(10,18,34,.82);
+  color:#d6ecff;text-decoration:none;
+  font-family:var(--font-ui);font-weight:700;font-size:16px;letter-spacing:1.2px;
+  transition:.18s;
+}
+.phone:hover{border-color:var(--brand-blue);box-shadow:0 0 20px rgba(59,167,255,.3);transform:translateY(-1px)}
+.phone svg{width:18px;height:18px;color:var(--brand-blue);filter:drop-shadow(0 0 6px rgba(59,167,255,.8))}
+.fs-btn{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:10px 14px;border-radius:13px;min-height:44px;
+  border:1px solid rgba(139,92,246,.4);
+  background:linear-gradient(150deg,rgba(139,92,246,.18),rgba(10,18,34,.9));
+  color:#e9d5ff;cursor:pointer;
+  font-family:var(--font-ui);font-weight:700;font-size:16px;letter-spacing:.8px;
+  transition:.18s;
+}
+.fs-btn:hover{border-color:var(--brand-purple);box-shadow:0 0 20px rgba(139,92,246,.35);transform:translateY(-1px)}
+.fs-btn svg{width:18px;height:18px}
+.fs-btn .fs-compress{display:none}
+.fs-btn.is-full .fs-expand{display:none}
+.fs-btn.is-full .fs-compress{display:block}
+
+/* ============================================================
+   HUNTER STATUS / XP STRIP
+   ============================================================ */
+.hunter-strip{
+  display:flex;align-items:center;gap:20px;flex-wrap:wrap;
+  padding:12px 18px;margin-bottom:16px;
+}
+.rank-core{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.rank-hex{
+  width:56px;height:62px;flex-shrink:0;
+  clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);
+  display:grid;place-items:center;
+  background:linear-gradient(160deg,var(--rank-color,#8b9bb4),#16263f);
+  filter:drop-shadow(0 0 12px rgba(59,167,255,.45));
+  transition:background .4s, filter .4s;
+}
+.rank-hex span{
+  font-family:var(--font-display);font-size:26px;font-weight:900;color:#fff;
+  text-shadow:0 0 12px var(--rank-color,#3BA7FF);
+}
+.rank-kicker{font-family:var(--font-ui);font-size:12px;font-weight:700;letter-spacing:2.4px;color:#7f9cbf}
+.rank-name{font-family:var(--font-display);font-size:16px;font-weight:800;letter-spacing:.8px;color:#e8f1ff;margin-top:2px}
+.xp-wrap{flex:1 1 260px;min-width:180px}
+.xp-top{display:flex;justify-content:space-between;gap:10px;font-family:var(--font-ui);font-size:13px;font-weight:700;letter-spacing:1.8px;color:#8fb3d9;margin-bottom:5px}
+.xp-top span:last-child{color:#7dd3fc;font-family:var(--font-display);font-size:13px;letter-spacing:.5px}
+.xp-bar{position:relative;height:14px;border-radius:999px;background:#0e1a2c;border:1px solid rgba(59,167,255,.26);overflow:hidden}
+.xp-fill{
+  height:100%;width:0%;border-radius:999px;
+  background:linear-gradient(90deg,#1d4ed8,#3BA7FF 52%,#8B5CF6);
+  box-shadow:0 0 16px rgba(59,167,255,.75);
+  transition:width .6s cubic-bezier(.2,.8,.2,1);
+}
+.xp-bar::after{
+  content:"";position:absolute;top:0;bottom:0;left:0;width:38%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);
+  animation:xpShine 3s infinite;
+}
+.rank-ladder{display:flex;gap:6px;flex-shrink:0}
+.rank-step{
+  width:30px;height:34px;display:grid;place-items:center;
+  clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);
+  background:#0e1a2e;color:#4f6b8f;
+  font-family:var(--font-display);font-size:13px;font-weight:700;
+  transition:.25s;
+}
+.rank-step.done{color:#dbeafe;background:linear-gradient(160deg,#1d4ed8,#3BA7FF)}
+.rank-step.active{color:#fff;background:linear-gradient(160deg,#8B5CF6,#3BA7FF);transform:scale(1.1);filter:drop-shadow(0 0 8px rgba(139,92,246,.9))}
+
+/* ============================================================
+   PANELS / SYSTEM WINDOW CHROME
+   ============================================================ */
+.panel{
+  position:relative;
+  background:linear-gradient(158deg,rgba(12,20,36,.97),rgba(6,11,22,.985));
+  border:1px solid rgba(59,167,255,.24);
+  border-radius:var(--radius);
+  box-shadow:
+    inset 0 0 0 1px rgba(0,0,0,.55),
+    0 0 30px rgba(59,167,255,.07),
+    0 20px 50px rgba(0,0,0,.45);
+}
+.panel::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(122deg,rgba(59,167,255,.10),transparent 28%,transparent 72%,rgba(139,92,246,.11));
+}
+.panel::after{
+  content:"";position:absolute;top:-1px;left:26px;right:26px;height:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(59,167,255,.95),transparent);
+}
+.panel > *{position:relative;z-index:1}
+.panel-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:13px 18px;
+  border-bottom:1px solid rgba(59,167,255,.14);
+  background:linear-gradient(90deg,rgba(59,167,255,.075),transparent 70%);
+}
+.panel-title{
+  display:flex;align-items:center;gap:9px;flex-wrap:wrap;
+  font-family:var(--font-ui);font-weight:700;font-size:17px;letter-spacing:2.2px;
+  text-transform:uppercase;color:#dbeafe;
+}
+.sys-dot{width:8px;height:8px;border-radius:50%;background:var(--brand-blue);box-shadow:0 0 10px var(--brand-blue);animation:pulse 2s infinite;flex-shrink:0}
+.sub{font-family:var(--font-body);font-size:12px;font-weight:600;letter-spacing:1.4px;color:#6f8fb5}
+.status-chip{
+  display:inline-flex;align-items:center;gap:7px;
+  font-family:var(--font-ui);font-size:13px;font-weight:700;letter-spacing:1.6px;
+  color:#4ade80;padding:5px 11px;border-radius:999px;
+  border:1px solid rgba(74,222,128,.3);background:rgba(74,222,128,.08);
+  transition:.2s;
+}
+.status-chip.paused{color:#fbbf24;border-color:rgba(251,191,36,.32);background:rgba(251,191,36,.08)}
+.status-dot{width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor;animation:pulse 1.6s infinite}
+
+/* ============================================================
+   LAYOUT
+   ============================================================ */
+.main-grid{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(360px,412px);
+  gap:16px;
+  align-items:stretch;
+}
+.left-col{display:flex;flex-direction:column;gap:16px;min-width:0}
+
+/* ============================================================
+   BUTTONS / TOGGLES
+   ============================================================ */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:10px 15px;border-radius:12px;min-height:44px;
+  border:1px solid rgba(59,167,255,.3);
+  background:rgba(15,26,46,.92);
+  color:#dbeafe;cursor:pointer;
+  font-family:var(--font-ui);font-weight:700;font-size:16px;letter-spacing:.6px;
+  transition:transform .16s,border-color .16s,box-shadow .16s,background .16s;
+}
+.btn:hover{border-color:var(--brand-blue);box-shadow:0 0 18px rgba(59,167,255,.28);transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.btn.primary{
+  background:linear-gradient(135deg,#1d4ed8,#3BA7FF);
+  border-color:#7dd3fc;color:#fff;
+  box-shadow:0 0 20px rgba(59,167,255,.35);
+}
+.btn.primary:hover{box-shadow:0 0 28px rgba(59,167,255,.62)}
+.btn.active{
+  border-color:var(--brand-purple);
+  background:linear-gradient(150deg,rgba(139,92,246,.28),rgba(15,26,46,.92));
+  color:#e9d5ff;box-shadow:0 0 18px rgba(139,92,246,.4);
+}
+.btn svg{width:18px;height:18px;flex-shrink:0}
+.control-bar{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:12px 16px;
+  border-top:1px solid rgba(59,167,255,.14);
+  background:rgba(6,12,24,.72);
+}
+.control-spacer{flex:1}
+.toggle-group{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.switch{display:inline-flex;align-items:center;gap:9px;cursor:pointer;font-size:15px;font-weight:600;color:#b9c9e0;user-select:none;min-height:36px}
+.switch input{position:absolute;opacity:0;width:0;height:0}
+.switch .track{
+  width:44px;height:24px;border-radius:999px;position:relative;flex-shrink:0;
+  background:#16233a;border:1px solid #2a4568;transition:.2s;
+}
+.switch .track::after{
+  content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;
+  background:#7c93b3;transition:.2s;
+}
+.switch input:checked + .track{
+  background:linear-gradient(90deg,#1d4ed8,#3BA7FF);
+  border-color:#3BA7FF;box-shadow:0 0 14px rgba(59,167,255,.55);
+}
+.switch input:checked + .track::after{left:22px;background:#fff;box-shadow:0 0 8px #fff}
+.switch input:focus-visible + .track{outline:2px solid var(--brand-blue);outline-offset:3px}
+
+/* ============================================================
+   SIMULATION STAGE
+   ============================================================ */
+.sim-panel{display:flex;flex-direction:column;min-width:0;flex:1}
+.sim-stage{
+  flex:1;display:flex;align-items:center;justify-content:flex-start;
+  padding:10px 10px 2px;min-height:300px;
+  overflow-x:auto;overflow-y:hidden;
+  -webkit-overflow-scrolling:touch;
+}
+.sim-svg{
+  display:block;width:100%;min-width:640px;max-height:520px;height:auto;
+  margin:0 auto;
+}
+.sim-svg text{
+  font-family:var(--font-ui);font-size:16px;fill:#8fb3d9;letter-spacing:.4px;
+}
+.sim-svg .micro{font-size:13px;letter-spacing:1.6px;fill:#5f7fa6;font-weight:600}
+.sim-svg .accent{fill:#7dd3fc;font-weight:700}
+.sim-svg .accent.purple{fill:#c4b5fd}
+.sim-svg .big{font-family:var(--font-display);font-size:30px;font-weight:800;fill:#e8f1ff}
+.sim-svg .mass-val{font-family:var(--font-display);font-size:16px;font-weight:700;fill:#9fd4ff}
+.sim-svg .vec-label{
+  font-size:16px;font-weight:700;paint-order:stroke;
+  stroke:#050912;stroke-width:5px;stroke-linejoin:round;
+}
+.sim-svg .vec-label.purple{fill:#c4b5fd}
+.sim-svg .vec-label.cyan{fill:#67e8f9}
+.sim-svg .cue{opacity:0;transition:opacity .3s;font-size:15px;letter-spacing:2px}
+.sim-svg.quest-mode .cue{opacity:1;animation:cuePulse 1.6s infinite}
+.sim-svg.quest-mode #trackHit{cursor:crosshair}
+
+/* ============================================================
+   SYSTEM PANEL — SLIDERS / EQUATIONS / READOUTS
+   ============================================================ */
+.sys-panel{display:flex;flex-direction:column;min-width:0}
+.sys-body{padding:14px 16px 18px;display:flex;flex-direction:column;gap:16px}
+.block-title{
+  display:flex;align-items:center;gap:8px;margin:0 0 10px;
+  font-family:var(--font-ui);font-size:14px;font-weight:700;letter-spacing:2px;
+  color:#8fb3d9;text-transform:uppercase;
+}
+.block-title::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(59,167,255,.32),transparent)}
+.slider-row{margin-bottom:14px}
+.slider-row:last-child{margin-bottom:0}
+.slider-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:2px}
+.slider-head label{font-size:16px;font-weight:600;color:#cfe6ff}
+.slider-head .sym{font-family:var(--font-display);color:var(--brand-blue);font-weight:800;margin-left:4px}
+.val-badge{
+  font-family:var(--font-display);font-size:14px;font-weight:700;color:#7dd3fc;
+  background:rgba(59,167,255,.1);border:1px solid rgba(59,167,255,.3);
+  padding:3px 10px;border-radius:8px;min-width:92px;text-align:center;
+  text-shadow:0 0 10px rgba(59,167,255,.6);white-space:nowrap;
+}
+.slider-scale{display:flex;justify-content:space-between;font-size:13px;color:#5f7fa6;margin-top:1px}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;width:100%;height:8px;margin:8px 0 6px;
+  border-radius:999px;outline:none;cursor:pointer;
+  background:linear-gradient(90deg,var(--brand-blue) 0%,var(--brand-purple) var(--fill,50%),#16233a var(--fill,50%),#16233a 100%);
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:22px;height:22px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fff,#7dd3fc 45%,#3BA7FF 100%);
+  border:2px solid #0a1729;
+  box-shadow:0 0 14px rgba(59,167,255,.95),0 0 0 3px rgba(59,167,255,.14);
+  cursor:grab;
+}
+input[type=range]::-webkit-slider-thumb:active{cursor:grabbing;transform:scale(1.08)}
+input[type=range]::-moz-range-thumb{
+  width:22px;height:22px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fff,#7dd3fc 45%,#3BA7FF 100%);
+  border:2px solid #0a1729;
+  box-shadow:0 0 14px rgba(59,167,255,.95);
+  cursor:grab;
+}
+input[type=range]:focus-visible{box-shadow:0 0 0 3px rgba(59,167,255,.35)}
+
+.eq-list{display:flex;flex-direction:column;gap:6px}
+.eq-row{
+  display:flex;flex-direction:column;gap:2px;
+  padding:7px 11px;border-radius:10px;
+  background:rgba(10,18,32,.72);border:1px solid rgba(59,167,255,.12);
+}
+.eq-label{
+  display:flex;align-items:center;gap:6px;
+  font-size:13px;font-weight:600;color:#7f9cbf;letter-spacing:.3px;
+}
+.eq-label .sym{font-family:var(--font-display);color:#a9c8ea;font-weight:700}
+.eq-formula{
+  font-family:var(--font-ui);font-size:16px;line-height:1.35;
+  color:#cfe6ff;letter-spacing:.2px;
+}
+.eq-formula b{font-weight:700;color:#7dd3fc;text-shadow:0 0 12px rgba(59,167,255,.65)}
+.eq-formula b.purple{color:#c4b5fd;text-shadow:0 0 12px rgba(139,92,246,.65)}
+.eq-formula b.cyan{color:#67e8f9;text-shadow:0 0 12px rgba(34,211,238,.65)}
+.eq-formula b.green{color:#86efac;text-shadow:0 0 12px rgba(74,222,128,.55)}
+.tip{
+  display:inline-grid;place-items:center;width:18px;height:18px;flex-shrink:0;
+  border-radius:50%;border:1px solid rgba(59,167,255,.5);
+  background:rgba(59,167,255,.1);color:#7dd3fc;
+  font-family:var(--font-body);font-size:12px;font-weight:700;line-height:1;
+  cursor:help;position:relative;
+}
+.tip::after{
+  content:attr(data-tip);
+  position:absolute;bottom:calc(100% + 9px);left:50%;
+  transform:translateX(-50%) translateY(4px);
+  width:max-content;max-width:250px;
+  padding:8px 10px;border-radius:10px;
+  background:#0b1424;border:1px solid rgba(59,167,255,.45);
+  color:#dbeafe;font-size:13px;font-weight:500;line-height:1.4;
+  letter-spacing:0;text-align:left;white-space:normal;
+  box-shadow:0 10px 26px rgba(0,0,0,.6),0 0 16px rgba(59,167,255,.18);
+  opacity:0;pointer-events:none;transition:.18s;z-index:80;
+}
+.tip:hover::after,.tip:focus-visible::after{opacity:1;transform:translateX(-50%) translateY(0)}
+.readout-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.readout{
+  padding:9px 12px;border-radius:12px;
+  background:linear-gradient(158deg,rgba(59,167,255,.085),rgba(10,18,32,.82));
+  border:1px solid rgba(59,167,255,.18);
+}
+.readout.wide{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.r-label{display:block;font-size:13px;font-weight:600;color:#7f9cbf;letter-spacing:.4px}
+.r-val{
+  display:block;font-family:var(--font-display);font-size:18px;font-weight:700;
+  color:#e8f1ff;text-shadow:0 0 12px rgba(59,167,255,.5);
+  margin-top:1px;white-space:nowrap;
+}
+.readout.wide .r-val{font-size:21px;color:#7dd3fc}
+.readout.wide .r-label{margin:0}
+
+/* ============================================================
+   QUEST WINDOW
+   ============================================================ */
+.quest-panel{
+  padding:16px 18px 14px;
+  border-color:rgba(139,92,246,.45);
+  background:linear-gradient(152deg,rgba(30,20,60,.96),rgba(8,12,26,.985));
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.55),0 0 30px rgba(139,92,246,.14),0 20px 50px rgba(0,0,0,.45);
+  animation:questPulse 4.5s infinite;
+}
+.quest-panel::after{background:linear-gradient(90deg,transparent,rgba(139,92,246,.95),transparent)}
+.quest-inner{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.quest-left{flex:1 1 330px;min-width:0}
+.quest-tag{
+  display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;
+  font-family:var(--font-ui);font-size:13px;font-weight:700;letter-spacing:2.4px;
+  color:#c4b5fd;text-transform:uppercase;
+}
+.quest-tag .pulse-dot{width:7px;height:7px;border-radius:50%;background:#a78bfa;box-shadow:0 0 10px #a78bfa;animation:pulse 1.6s infinite}
+.quest-count{margin-left:4px;color:#7f9cbf;letter-spacing:1.4px}
+.quest-title{
+  font-family:var(--font-display);font-size:20px;font-weight:800;line-height:1.2;
+  margin:8px 0 6px;color:#f3e8ff;text-shadow:0 0 18px rgba(139,92,246,.45);
+}
+.quest-text{font-size:15px;color:#b9c9e0;max-width:600px}
+.quest-right{flex:0 1 310px;min-width:240px;display:flex;flex-direction:column;gap:8px}
+.choice-btn{
+  width:100%;text-align:left;padding:10px 14px;border-radius:10px;min-height:44px;
+  border:1px solid rgba(59,167,255,.26);background:rgba(10,18,32,.82);
+  color:#dbeafe;font-size:15px;font-weight:600;cursor:pointer;transition:.15s;
+}
+.choice-btn:hover{border-color:var(--brand-purple);background:rgba(139,92,246,.13);box-shadow:0 0 16px rgba(139,92,246,.22)}
+.choice-btn.correct{border-color:#4ade80;background:rgba(74,222,128,.12);color:#bbf7d0;box-shadow:0 0 16px rgba(74,222,128,.25)}
+.choice-btn.wrong{border-color:#f87171;background:rgba(248,113,113,.1);color:#fecaca}
+.choice-btn:disabled{cursor:default;opacity:.85}
+.quest-meter{
+  padding:10px 12px;border-radius:10px;
+  background:rgba(10,18,32,.82);border:1px solid rgba(59,167,255,.2);
+}
+.qm-top{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:600;color:#8fb3d9;margin-bottom:7px}
+.qm-top b{font-family:var(--font-display);font-size:14px;color:#7dd3fc;letter-spacing:.3px}
+.qm-bar{height:8px;border-radius:999px;background:#16233a;overflow:hidden}
+#qmFill{
+  height:100%;width:0%;border-radius:999px;
+  background:linear-gradient(90deg,#3BA7FF,#8B5CF6);
+  box-shadow:0 0 12px rgba(59,167,255,.75);
+  transition:width .2s;
+}
+.quest-hint{
+  font-size:14px;line-height:1.4;color:#fca5a5;margin:2px 0 0;min-height:20px;
+}
+.quest-hint.ok{color:#86efac}
+.diagram-badge{
+  display:flex;align-items:center;gap:9px;
+  padding:11px 13px;border-radius:10px;
+  border:1px dashed rgba(139,92,246,.5);background:rgba(139,92,246,.08);
+  color:#ddd6fe;font-size:15px;font-weight:600;
+}
+.quest-progress{
+  height:5px;border-radius:999px;background:#16233a;margin-top:12px;overflow:hidden;
+}
+#questProgressBar{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#8B5CF6,#3BA7FF);box-shadow:0 0 10px rgba(139,92,246,.7);transition:width .4s}
+
+/* ============================================================
+   GRAPH STRIP
+   ============================================================ */
+.graph-panel{grid-column:1/-1;min-width:0}
+.graph-legend{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:13px;font-weight:600;color:#8fb3d9}
+.graph-legend .lg{display:inline-flex;align-items:center;gap:6px}
+.graph-legend .line{width:18px;height:3px;border-radius:2px;background:linear-gradient(90deg,#3BA7FF,#8B5CF6);box-shadow:0 0 8px rgba(59,167,255,.7)}
+.graph-legend .dash{width:18px;height:0;border-top:2px dashed #7dd3fc}
+.graph-legend .dash.purple{border-color:#c4b5fd}
+.graph-wrap{padding:10px 14px 14px}
+#graphCanvas{
+  display:block;width:100%;height:190px;border-radius:12px;
+  background:linear-gradient(180deg,rgba(6,12,24,.92),rgba(4,8,16,.96));
+  border:1px solid rgba(59,167,255,.14);
+}
+
+/* ============================================================
+   TOASTS / LEVEL UP / S-RANK
+   ============================================================ */
+.toast-wrap{
+  position:fixed;right:18px;bottom:18px;z-index:250;
+  display:flex;flex-direction:column;gap:10px;max-width:350px;
+  pointer-events:none;
+}
+.toast{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 15px;border-radius:14px;
+  background:linear-gradient(150deg,rgba(15,26,46,.985),rgba(8,14,28,.99));
+  border:1px solid rgba(59,167,255,.45);
+  box-shadow:0 0 24px rgba(59,167,255,.22),0 14px 34px rgba(0,0,0,.55);
+  animation:toastIn .35s ease-out;
+}
+.toast.success{border-color:rgba(74,222,128,.5);box-shadow:0 0 24px rgba(74,222,128,.22),0 14px 34px rgba(0,0,0,.55)}
+.toast.quest{border-color:rgba(139,92,246,.6);box-shadow:0 0 26px rgba(139,92,246,.28),0 14px 34px rgba(0,0,0,.55)}
+.toast.out{animation:toastOut .3s forwards}
+.toast-icon{
+  width:36px;height:36px;border-radius:10px;flex-shrink:0;
+  display:grid;place-items:center;
+  background:rgba(59,167,255,.15);color:#7dd3fc;
+  font-family:var(--font-display);font-weight:900;font-size:18px;
+}
+.toast.success .toast-icon{background:rgba(74,222,128,.15);color:#4ade80}
+.toast.quest .toast-icon{background:rgba(139,92,246,.2);color:#c4b5fd}
+.toast-title{font-family:var(--font-ui);font-size:15px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:#e8f1ff}
+.toast-sub{font-size:14px;color:#9fb3cc;line-height:1.35}
+.toast-xp{font-family:var(--font-display);font-size:13px;font-weight:700;color:#4ade80;margin-top:2px;letter-spacing:.5px}
+.levelup{
+  position:fixed;inset:0;z-index:280;display:grid;place-items:center;
+  pointer-events:none;opacity:0;
+  background:radial-gradient(circle at 50% 50%,rgba(59,167,255,.2),transparent 62%);
+  transition:opacity .25s;
+}
+.levelup.show{opacity:1;animation:levelFlash 1.8s}
+.lu-inner{text-align:center;transform:scale(.8);animation:luPop 1.8s}
+.lu-kicker{font-family:var(--font-ui);font-size:18px;font-weight:700;letter-spacing:9px;color:#7dd3fc;text-shadow:0 0 18px rgba(59,167,255,.8)}
+.lu-rank{
+  font-family:var(--font-display);font-size:clamp(80px,14vw,130px);font-weight:900;line-height:1;
+  background:linear-gradient(180deg,#fff,#7dd3fc 40%,#8B5CF6);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 30px rgba(59,167,255,.85));
+}
+.lu-name{font-family:var(--font-ui);font-size:20px;font-weight:700;letter-spacing:4px;color:#e8f1ff}
+.srank{
+  position:fixed;inset:0;z-index:300;display:none;align-items:center;justify-content:center;
+  padding:20px;background:rgba(3,6,14,.88);
+  -webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);
+}
+.srank.show{display:flex}
+.srank-card{
+  position:relative;width:min(560px,100%);padding:28px 26px 24px;border-radius:24px;
+  border:1px solid rgba(255,209,102,.5);
+  background:linear-gradient(160deg,rgba(32,25,10,.98),rgba(8,12,26,.99));
+  box-shadow:0 0 60px rgba(255,209,102,.2),0 30px 80px rgba(0,0,0,.7);
+  text-align:center;animation:srankIn .5s ease-out;
+}
+.s-kicker{font-family:var(--font-ui);font-size:13px;font-weight:700;letter-spacing:5px;color:#fbbf24}
+.s-badge{
+  width:104px;height:114px;margin:16px auto 14px;
+  clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);
+  display:grid;place-items:center;
+  background:linear-gradient(160deg,#fff3c4,#FFD166 38%,#b45309);
+  font-family:var(--font-display);font-size:60px;font-weight:900;color:#2a1a00;
+  filter:drop-shadow(0 0 26px rgba(255,209,102,.85));
+  animation:badgeGlow 2.4s infinite;
+}
+.srank-card h2{
+  font-family:var(--font-display);font-size:clamp(24px,4vw,32px);font-weight:900;letter-spacing:1px;
+  color:#fff7e0;text-shadow:0 0 24px rgba(255,209,102,.6);margin:0;
+}
+.s-sub{font-size:15px;color:#e7d9b8;margin-top:6px}
+.s-stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:18px 0 16px;text-align:left}
+.s-stats > div{
+  padding:10px 12px;border-radius:11px;
+  background:rgba(255,209,102,.07);border:1px solid rgba(255,209,102,.22);
+}
+.s-stats span{display:block;font-size:13px;font-weight:600;color:#d9c9a3;letter-spacing:.4px}
+.s-stats b{display:block;font-family:var(--font-display);font-size:18px;font-weight:700;color:#ffe9a8;margin-top:2px}
+.s-logo{
+  font-family:var(--font-display);font-size:clamp(16px,2.4vw,21px);font-weight:900;letter-spacing:.5px;
+  color:#fff;text-shadow:0 0 18px rgba(255,209,102,.6);
+  padding:10px;border-radius:12px;border:1px solid rgba(255,209,102,.25);background:rgba(255,209,102,.05);
+}
+.s-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.s-actions .btn{min-width:160px}
+
+/* ============================================================
+   ANIMATIONS
+   ============================================================ */
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.82)}}
+@keyframes cuePulse{0%,100%{opacity:1}50%{opacity:.42}}
+@keyframes questPulse{
+  0%,100%{box-shadow:inset 0 0 0 1px rgba(0,0,0,.55),0 0 26px rgba(139,92,246,.12),0 20px 50px rgba(0,0,0,.45)}
+  50%{box-shadow:inset 0 0 0 1px rgba(0,0,0,.55),0 0 42px rgba(139,92,246,.28),0 20px 50px rgba(0,0,0,.45)}
+}
+@keyframes xpShine{0%{transform:translateX(-120%)}100%{transform:translateX(360%)}}
+@keyframes toastIn{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateX(24px)}}
+@keyframes levelFlash{0%{opacity:0}14%{opacity:1}78%{opacity:1}100%{opacity:0}}
+@keyframes luPop{0%{transform:scale(.7)}22%{transform:scale(1.06)}38%{transform:scale(1)}100%{transform:scale(1)}}
+@keyframes srankIn{from{opacity:0;transform:scale(.92) translateY(22px)}to{opacity:1;transform:none}}
+@keyframes badgeGlow{0%,100%{filter:drop-shadow(0 0 20px rgba(255,209,102,.7))}50%{filter:drop-shadow(0 0 40px rgba(255,209,102,1))}}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width:1100px){
+  .main-grid{grid-template-columns:1fr}
+  .graph-panel{grid-column:auto}
+  .sys-panel{order:2}
+  .left-col{order:1}
+  .graph-panel{order:3}
+  .quest-right{flex:1 1 280px}
+}
+@media (max-width:760px){
+  .app{padding:12px 12px 24px}
+  .topbar{flex-direction:column;align-items:stretch;gap:12px;padding-bottom:12px}
+  .brand{text-align:left}
+  .logo{font-size:23px;white-space:normal;line-height:1.15}
+  .tagline{font-size:11px;letter-spacing:1.7px;white-space:normal}
+  .top-actions{width:100%;justify-content:space-between}
+  .phone{flex:1;justify-content:center;font-size:15px;padding:10px 10px}
+  .fs-btn{flex:0 0 auto;font-size:15px}
+  .hunter-strip{gap:12px;padding:12px}
+  .rank-core{flex:1 1 auto}
+  .xp-wrap{flex:1 1 100%;order:3}
+  .rank-ladder{order:4;width:100%;justify-content:space-between}
+  .rank-step{width:32px;height:36px}
+  .panel-head{padding:11px 13px}
+  .panel-title{font-size:16px;letter-spacing:1.6px}
+  .sub{font-size:11px}
+  .control-bar{padding:10px 12px;gap:8px}
+  .btn{padding:9px 12px;font-size:15px}
+  .toggle-group{width:100%;gap:12px;justify-content:space-between}
+  .switch{font-size:15px}
+  .sim-stage{padding:8px 6px 0;min-height:260px}
+  .sys-body{padding:12px 13px 16px;gap:14px}
+  .eq-formula{font-size:15px}
+  .readout-grid{gap:7px}
+  .r-val{font-size:17px}
+  .quest-panel{padding:14px}
+  .quest-inner{flex-direction:column;gap:12px}
+  .quest-left,.quest-right{flex:1 1 auto;width:100%}
+  .quest-title{font-size:19px}
+  .graph-wrap{padding:8px 9px 10px}
+  #graphCanvas{height:165px}
+  .graph-legend{font-size:12px;gap:10px}
+  .toast-wrap{left:12px;right:12px;bottom:12px;max-width:none}
+  .srank-card{padding:20px 16px 18px}
+  .s-stats{gap:7px}
+  .s-actions .btn{min-width:0;flex:1 1 140px}
+}
+@media (max-width:400px){
+  .logo{font-size:20px}
+  .fs-btn span{display:none}
+  .fs-btn{padding:10px 12px}
+  .readout-grid{grid-template-columns:1fr}
+  .readout.wide{grid-column:auto}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ================= TOP BAR ================= -->
+  <header class="topbar">
+    <div class="brand">
+      <h1 class="logo"><span class="mr">Mr /</span> <span class="name">Omar Abd Al Hady</span></h1>
+      <p class="tagline">Physics · Grade 11 · Lesson 2.1 — Simple Harmonic Motion</p>
+    </div>
+    <div class="top-actions">
+      <a class="phone" href="tel:01550079074" aria-label="Call Mr Omar Abd Al Hady at 01550079074">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        <span>01550079074</span>
+      </a>
+      <button class="fs-btn" id="fsBtn" type="button" aria-label="Toggle full screen">
+        <svg class="fs-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <svg class="fs-compress" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M16 21v-3a2 2 0 0 1 2-2h3"/></svg>
+        <span id="fsLabel">Fullscreen</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ================= HUNTER STATUS ================= -->
+  <section class="panel hunter-strip" aria-label="Hunter rank and experience">
+    <div class="rank-core">
+      <div class="rank-hex" id="rankHex" style="--rank-color:#8b9bb4"><span id="rankLetter">E</span></div>
+      <div class="rank-meta">
+        <div class="rank-kicker">HUNTER STATUS</div>
+        <div class="rank-name" id="rankName">RANK E · AWAKENED</div>
+      </div>
+    </div>
+    <div class="xp-wrap">
+      <div class="xp-top"><span>EXPERIENCE</span><span id="xpText">0 / 1000 XP</span></div>
+      <div class="xp-bar"><div class="xp-fill" id="xpFill"></div></div>
+    </div>
+    <div class="rank-ladder" id="rankLadder" aria-label="Rank progression E to S">
+      <span class="rank-step" data-rank="E">E</span>
+      <span class="rank-step" data-rank="D">D</span>
+      <span class="rank-step" data-rank="C">C</span>
+      <span class="rank-step" data-rank="B">B</span>
+      <span class="rank-step" data-rank="A">A</span>
+      <span class="rank-step" data-rank="S">S</span>
+    </div>
+  </section>
+
+  <!-- ================= MAIN GRID ================= -->
+  <div class="main-grid">
+
+    <!-- ============ LEFT: SIMULATION + QUEST ============ -->
+    <div class="left-col">
+
+      <section class="panel sim-panel" aria-label="Simple harmonic motion simulation">
+        <div class="panel-head">
+          <div class="panel-title"><span class="sys-dot"></span> SHM CHAMBER <span class="sub">Horizontal spring · frictionless</span></div>
+          <div class="status-chip" id="statusChip"><span class="status-dot"></span> RUNNING</div>
+        </div>
+
+        <div class="sim-stage">
+          <svg id="simSvg" class="sim-svg" viewBox="0 0 900 360" preserveAspectRatio="xMidYMid meet" role="img" aria-label="A mass on a horizontal spring between a wall and a frictionless surface. The mass oscillates around the equilibrium line. A reference circle shows the projection that creates the motion.">
+            <defs>
+              <radialGradient id="bgGrad" cx="50%" cy="35%" r="80%">
+                <stop offset="0" stop-color="#0b1830"/>
+                <stop offset="1" stop-color="#050912"/>
+              </radialGradient>
+              <linearGradient id="massGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#1e4573"/>
+                <stop offset="1" stop-color="#0a1729"/>
+              </linearGradient>
+              <linearGradient id="springGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#3BA7FF"/>
+                <stop offset="1" stop-color="#8B5CF6"/>
+              </linearGradient>
+              <linearGradient id="wallGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#182a47"/>
+                <stop offset="1" stop-color="#0a1120"/>
+              </linearGradient>
+              <pattern id="gridPattern" width="40" height="40" patternUnits="userSpaceOnUse">
+                <path d="M40 0H0V40" fill="none" stroke="#122a4a" stroke-width="1"/>
+              </pattern>
+              <pattern id="floorHatch" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <line x1="0" y1="0" x2="0" y2="16" stroke="#1a3454" stroke-width="4"/>
+              </pattern>
+              <filter id="glowBlue" x="-60%" y="-60%" width="220%" height="220%">
+                <feGaussianBlur stdDeviation="4" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+              <filter id="glowSoft" x="-60%" y="-60%" width="220%" height="220%">
+                <feGaussianBlur stdDeviation="2" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+              <marker id="arrowF" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+                <path d="M0,0 L10,5 L0,10 Z" fill="#a78bfa"/>
+              </marker>
+              <marker id="arrowA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+                <path d="M0,0 L10,5 L0,10 Z" fill="#22d3ee"/>
+              </marker>
+            </defs>
+
+            <rect x="0" y="0" width="900" height="360" fill="url(#bgGrad)"/>
+            <rect x="0" y="0" width="900" height="360" fill="url(#gridPattern)" opacity=".4"/>
+
+            <!-- frictionless floor -->
+            <rect x="54" y="300" width="826" height="16" fill="url(#floorHatch)" opacity=".6"/>
+            <line x1="54" y1="300" x2="880" y2="300" stroke="#24466f" stroke-width="3"/>
+            <text x="54" y="330" class="micro">FRICTIONLESS SURFACE</text>
+
+            <!-- wall -->
+            <g>
+              <rect x="54" y="140" width="46" height="160" rx="8" fill="url(#wallGrad)" stroke="#2b4a75" stroke-width="2"/>
+              <path d="M60 152 L94 172 M60 172 L94 192 M60 192 L94 212 M60 212 L94 232 M60 232 L94 252 M60 252 L94 272 M60 272 L94 292" stroke="#1f3a5c" stroke-width="2"/>
+              <text x="77" y="128" text-anchor="middle" class="micro">WALL</text>
+            </g>
+
+            <!-- equilibrium -->
+            <line id="eqLine" x1="420" y1="120" x2="420" y2="296" stroke="#7dd3fc" stroke-width="2" stroke-dasharray="7 9" opacity=".5"/>
+            <text x="420" y="104" text-anchor="middle" class="accent">x = 0</text>
+
+            <!-- amplitude markers -->
+            <g id="aMarkers">
+              <line id="minusALine" x1="363" y1="136" x2="363" y2="292" stroke="#8B5CF6" stroke-width="1.5" stroke-dasharray="4 8" opacity=".5"/>
+              <line id="plusALine" x1="477" y1="136" x2="477" y2="292" stroke="#8B5CF6" stroke-width="1.5" stroke-dasharray="4 8" opacity=".5"/>
+              <text id="minusALabel" x="363" y="128" text-anchor="middle" class="accent purple">−A</text>
+              <text id="plusALabel" x="477" y="128" text-anchor="middle" class="accent purple">+A</text>
+            </g>
+
+            <!-- spring -->
+            <path id="springGlow" fill="none" stroke="#3BA7FF" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" opacity=".18" filter="url(#glowSoft)"/>
+            <path id="springPath" fill="none" stroke="url(#springGrad)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" filter="url(#glowBlue)"/>
+
+            <!-- mass -->
+            <g id="massGroup" transform="translate(420 240)">
+              <ellipse cx="0" cy="52" rx="54" ry="8" fill="#000" opacity=".5"/>
+              <rect x="-48" y="-48" width="96" height="96" rx="16" fill="url(#massGrad)" stroke="#3BA7FF" stroke-width="3" filter="url(#glowBlue)"/>
+              <rect x="-38" y="-38" width="76" height="76" rx="10" fill="none" stroke="#3BA7FF" stroke-opacity=".22" stroke-width="1.5"/>
+              <text x="0" y="-10" text-anchor="middle" class="big">m</text>
+              <text id="massLabel" x="0" y="18" text-anchor="middle" class="mass-val">0.15 kg</text>
+            </g>
+
+            <!-- vectors -->
+            <g id="vectorGroup">
+              <line id="fLine" x1="420" y1="204" x2="420" y2="204" stroke="#a78bfa" stroke-width="4" stroke-linecap="round" marker-end="url(#arrowF)" filter="url(#glowSoft)"/>
+              <text id="fLabel" x="420" y="194" text-anchor="middle" class="vec-label purple">F = 0.00 N</text>
+              <line id="aLine" x1="420" y1="276" x2="420" y2="276" stroke="#22d3ee" stroke-width="4" stroke-linecap="round" marker-end="url(#arrowA)" filter="url(#glowSoft)"/>
+              <text id="aLabel" x="420" y="294" text-anchor="middle" class="vec-label cyan">a = 0.00 m/s²</text>
+            </g>
+
+            <!-- reference circle -->
+            <g id="circleGroup">
+              <circle id="refCircle" cx="760" cy="170" r="114" fill="none" stroke="#8B5CF6" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="5 8"/>
+              <line id="circleH" x1="646" y1="170" x2="874" y2="170" stroke="#2b4a75" stroke-width="1" stroke-dasharray="3 6" opacity=".7"/>
+              <line id="circleV" x1="760" y1="56" x2="760" y2="284" stroke="#2b4a75" stroke-width="1" stroke-dasharray="3 6" opacity=".7"/>
+              <line id="radiusLine" x1="760" y1="170" x2="760" y2="56" stroke="#c4b5fd" stroke-width="2" opacity=".8"/>
+              <line id="projLine" x1="760" y1="56" x2="760" y2="170" stroke="#67e8f9" stroke-width="1.5" stroke-dasharray="4 6" opacity=".8"/>
+              <circle cx="760" cy="170" r="4" fill="#8fb3d9"/>
+              <circle id="refDot" cx="760" cy="56" r="8" fill="#22d3ee" filter="url(#glowBlue)"/>
+              <circle id="shadowDot" cx="760" cy="170" r="6" fill="#FFD166" filter="url(#glowBlue)"/>
+              <text x="760" y="40" text-anchor="middle" class="micro">REFERENCE CIRCLE</text>
+              <text x="760" y="318" text-anchor="middle" class="micro">PROJECTION = SHM</text>
+            </g>
+
+            <!-- quest cue -->
+            <text id="q3Cue" x="420" y="60" text-anchor="middle" class="accent cue">CLICK WHERE |a| IS MAXIMUM</text>
+
+            <!-- click target for the diagram quest -->
+            <rect id="trackHit" x="110" y="110" width="520" height="190" fill="transparent" pointer-events="all"/>
+          </svg>
+        </div>
+
+        <div class="control-bar">
+          <button class="btn primary" id="playBtn" type="button" aria-pressed="true">
+            <svg id="playIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H6v16h4M18 4h-4v16h4"/></svg>
+            <span id="playLabel">Pause</span>
+          </button>
+          <button class="btn" id="resetBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+            <span>Reset</span>
+          </button>
+          <button class="btn" id="slowBtn" type="button" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <span id="slowLabel">Slow ×0.25</span>
+          </button>
+          <div class="control-spacer"></div>
+          <div class="toggle-group">
+            <label class="switch"><input type="checkbox" id="vectorsToggle" checked><span class="track"></span><span>Show vectors</span></label>
+            <label class="switch"><input type="checkbox" id="circleToggle" checked><span class="track"></span><span>Circle view</span></label>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel quest-panel" id="questPanel" aria-label="System quest">
+        <div class="quest-inner">
+          <div class="quest-left">
+            <div class="quest-tag"><span class="pulse-dot"></span> SYSTEM QUEST <span class="quest-count" id="questCount">01 / 05</span></div>
+            <h3 class="quest-title" id="questTitle">Find the Perfect Period</h3>
+            <p class="quest-text" id="questText">Adjust the sliders so the period is exactly 1.00 s (±0.05 s).</p>
+            <div class="quest-progress"><div id="questProgressBar"></div></div>
+          </div>
+          <div class="quest-right">
+            <div id="questInteraction"></div>
+            <p class="quest-hint" id="questHint"></p>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <aside class="panel sys-panel" aria-label="System control panel">
+      <div class="panel-head">
+        <div class="panel-title"><span class="sys-dot"></span> SYSTEM PANEL <span class="sub">Live data</span></div>
+        <div class="status-chip" style="color:#7dd3fc;border-color:rgba(59,167,255,.3);background:rgba(59,167,255,.08)"><span class="status-dot"></span> SYNC</div>
+      </div>
+
+      <div class="sys-body">
+
+        <section aria-label="Control parameters">
+          <h3 class="block-title">Control parameters</h3>
+
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="ampSlider">Amplitude <span class="sym">A</span></label>
+              <output class="val-badge" id="ampVal" for="ampSlider">0.15 m</output>
+            </div>
+            <input type="range" id="ampSlider" min="0.05" max="0.30" step="0.01" value="0.15" aria-label="Amplitude in metres">
+            <div class="slider-scale"><span>0.05 m</span><span>0.30 m</span></div>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="massSlider">Mass <span class="sym">m</span></label>
+              <output class="val-badge" id="massVal" for="massSlider">0.50 kg</output>
+            </div>
+            <input type="range" id="massSlider" min="0.1" max="2.0" step="0.1" value="0.5" aria-label="Mass in kilograms">
+            <div class="slider-scale"><span>0.10 kg</span><span>2.00 kg</span></div>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="kSlider">Spring constant <span class="sym">k</span></label>
+              <output class="val-badge" id="kVal" for="kSlider">50 N/m</output>
+            </div>
+            <input type="range" id="kSlider" min="10" max="200" step="5" value="50" aria-label="Spring constant in newtons per metre">
+            <div class="slider-scale"><span>10 N/m</span><span>200 N/m</span></div>
+          </div>
+        </section>
+
+        <section aria-label="Live equations">
+          <h3 class="block-title">Live equations</h3>
+          <div class="eq-list">
+            <div class="eq-row">
+              <div class="eq-label">Angular frequency <span class="sym">ω</span> <span class="tip" tabindex="0" role="button" aria-label="About angular frequency" data-tip="How fast the oscillation repeats, measured in radians per second.">i</span></div>
+              <div class="eq-formula">ω = √(k/m) = √(<b id="eqK">50.00</b> / <b id="eqM">0.50</b>) = <b id="eqOmega">0.00</b> rad/s</div>
+            </div>
+            <div class="eq-row">
+              <div class="eq-label">Period <span class="sym">T</span> <span class="tip" tabindex="0" role="button" aria-label="About period" data-tip="Time for one complete oscillation. T = 2π/ω.">i</span></div>
+              <div class="eq-formula">T = 2π/ω = 2π / <b id="eqOmega2">0.00</b> = <b id="eqPeriod">0.00</b> s</div>
+            </div>
+            <div class="eq-row">
+              <div class="eq-label">Frequency <span class="sym">f</span> <span class="tip" tabindex="0" role="button" aria-label="About frequency" data-tip="Number of complete oscillations each second. f = 1/T.">i</span></div>
+              <div class="eq-formula">f = 1/T = 1 / <b id="eqPeriod2">0.00</b> = <b id="eqFreq">0.00</b> Hz</div>
+            </div>
+            <div class="eq-row">
+              <div class="eq-label">Displacement <span class="sym">x</span> <span class="tip" tabindex="0" role="button" aria-label="About displacement" data-tip="Position relative to equilibrium at time t. x = A sin(ωt).">i</span></div>
+              <div class="eq-formula">x = A sin(ωt) = <b id="eqA">0.15</b> · sin(<b class="purple" id="eqPhase">0.00</b>) = <b id="eqX">0.00</b> m</div>
+            </div>
+            <div class="eq-row">
+              <div class="eq-label">Restoring force <span class="sym">F</span> <span class="tip" tabindex="0" role="button" aria-label="About restoring force" data-tip="Always points toward equilibrium. F = −kx.">i</span></div>
+              <div class="eq-formula">F = −kx = −<b id="eqK2">50.00</b> × <b id="eqX2">0.00</b> = <b class="purple" id="eqF">0.00</b> N</div>
+            </div>
+            <div class="eq-row">
+              <div class="eq-label">Acceleration <span class="sym">a</span> <span class="tip" tabindex="0" role="button" aria-label="About acceleration" data-tip="Proportional to displacement but opposite in direction. a = −ω²x.">i</span></div>
+              <div class="eq-formula">a = −ω²x = −(<b id="eqOmega3">0.00</b>)² × <b id="eqX3">0.00</b> = <b class="cyan" id="eqA2">0.00</b> m/s²</div>
+            </div>
+          </div>
+        </section>
+
+        <section aria-label="Real time readout">
+          <h3 class="block-title">Real-time readout</h3>
+          <div class="readout-grid">
+            <div class="readout"><span class="r-label">Time t</span><span class="r-val" id="roT">0.00 s</span></div>
+            <div class="readout"><span class="r-label">Displacement x</span><span class="r-val" id="roX">0.00 m</span></div>
+            <div class="readout"><span class="r-label">Force F</span><span class="r-val" id="roF">0.00 N</span></div>
+            <div class="readout"><span class="r-label">Acceleration a</span><span class="r-val" id="roA">0.00 m/s²</span></div>
+            <div class="readout wide"><span class="r-label">Oscillations completed</span><span class="r-val" id="roOsc">0</span></div>
+          </div>
+        </section>
+
+      </div>
+    </aside>
+
+    <section class="panel graph-panel" aria-label="Live displacement versus time graph">
+      <div class="panel-head">
+        <div class="panel-title"><span class="sys-dot"></span> x–t GRAPH <span class="sub">Displacement vs time</span></div>
+        <div class="graph-legend">
+          <span class="lg"><i class="line"></i> x(t)</span>
+          <span class="lg"><i class="dash"></i> A</span>
+          <span class="lg"><i class="dash purple"></i> T</span>
+        </div>
+      </div>
+      <div class="graph-wrap">
+        <canvas id="graphCanvas" role="img" aria-label="Live graph of displacement against time"></canvas>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<!-- ================= OVERLAYS ================= -->
+<div class="toast-wrap" id="toastWrap" aria-live="polite" aria-atomic="false"></div>
+<div class="levelup" id="levelUp" aria-hidden="true"></div>
+<div class="srank" id="srankOverlay" role="dialog" aria-modal="true" aria-labelledby="srankTitle">
+  <div class="srank-card">
+    <div class="s-kicker">SYSTEM COMPLETE</div>
+    <div class="s-badge">S</div>
+    <h2 id="srankTitle">S-RANK HUNTER</h2>
+    <p class="s-sub">You have mastered Simple Harmonic Motion.</p>
+    <div class="s-stats">
+      <div><span>Period T</span><b id="sT">0.00 s</b></div>
+      <div><span>Frequency f</span><b id="sF">0.00 Hz</b></div>
+      <div><span>Max force F<sub>max</sub></span><b id="sFmax">0.00 N</b></div>
+      <div><span>Oscillations</span><b id="sOsc">0</b></div>
+    </div>
+    <div class="s-logo">Mr / Omar Abd Al Hady</div>
+    <div class="s-actions">
+      <button class="btn primary" id="sContinue" type="button">Keep exploring</button>
+      <button class="btn" id="sRestart" type="button">Restart journey</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ============================================================
+     1. CONSTANTS
+     ============================================================ */
+  const PX_PER_M = 380;          // horizontal scale: metres -> SVG units
+  const EQ_X = 420;              // equilibrium x position in SVG
+  const MASS_Y = 240;            // vertical centre of the mass
+  const WALL_X = 100;            // right face of the wall
+  const MASS_HALF = 48;          // half of the 96-unit mass block
+  const CIRCLE_X = 760;
+  const CIRCLE_Y = 170;
+  const MAX_RADIUS = 114;        // reference circle radius at A = 0.30 m
+
+  const RANKS = [
+    { rank: 'E', xp: 0,    name: 'AWAKENED', color: '#8b9bb4' },
+    { rank: 'D', xp: 120,  name: 'RISING',   color: '#4ade80' },
+    { rank: 'C', xp: 300,  name: 'SKILLED',  color: '#3BA7FF' },
+    { rank: 'B', xp: 500,  name: 'ELITE',    color: '#8B5CF6' },
+    { rank: 'A', xp: 700,  name: 'MASTER',   color: '#f59e0b' },
+    { rank: 'S', xp: 1000, name: 'S-RANK',   color: '#FFD166' }
+  ];
+
+  const QUESTS = [
+    {
+      id: 1,
+      title: 'Find the Perfect Period',
+      text: 'Adjust the sliders so the period is exactly 1.00 s (±0.05 s).',
+      type: 'auto',
+      xp: 150,
+      hint: 'T = 2π√(m/k). Try k ≈ 20 N/m with m = 0.50 kg.',
+      check: () => Math.abs(period() - 1) <= 0.05,
+      meter: () => {
+        const T = period();
+        return {
+          label: 'Current T',
+          value: `${T.toFixed(2)} s`,
+          target: 'Target 1.00 ± 0.05 s',
+          progress: Math.max(0, Math.min(1, 1 - Math.abs(T - 1) / 0.5))
+        };
+      }
+    },
+    {
+      id: 2,
+      title: 'The Mass Effect',
+      text: 'If you double the mass, what happens to the period?',
+      type: 'mcq',
+      xp: 200,
+      choices: ['T doubles', 'T increases by √2', 'T stays the same'],
+      answer: 1,
+      hint: 'T ∝ √m, so doubling m multiplies T by √2.'
+    },
+    {
+      id: 3,
+      title: 'Acceleration Hotspot',
+      text: 'Click on the diagram where the acceleration is maximum.',
+      type: 'diagram',
+      xp: 200,
+      hint: 'a = −ω²x, so |a| is greatest when |x| is greatest: at the far ends.'
+    },
+    {
+      id: 4,
+      title: 'Amplitude Test',
+      text: 'Set A = 0.20 m. Does the period change?',
+      type: 'mcq',
+      xp: 200,
+      choices: ['Yes', 'No'],
+      answer: 1,
+      hint: 'T depends only on m and k. Amplitude does not appear in T = 2π√(m/k).'
+    },
+    {
+      id: 5,
+      title: 'Force Check',
+      text: 'Make the maximum restoring force equal 20 N (F_max = kA).',
+      type: 'auto',
+      xp: 250,
+      hint: 'F_max = kA. Try k = 100 N/m and A = 0.20 m.',
+      check: () => Math.abs(state.k * state.A - 20) <= 0.5,
+      meter: () => {
+        const f = state.k * state.A;
+        return {
+          label: 'Current k·A',
+          value: `${f.toFixed(2)} N`,
+          target: 'Target 20.00 N',
+          progress: Math.max(0, Math.min(1, 1 - Math.abs(f - 20) / 20))
+        };
+      }
+    }
+  ];
+
+  /* ============================================================
+     2. STATE
+     ============================================================ */
+  const state = {
+    A: 0.15,
+    m: 0.50,
+    k: 50,
+    t: 0,
+    phase: 0,
+    oscillations: 0,
+    playing: true,
+    slow: false,
+    showVectors: true,
+    circle: true,
+    history: [],
+    lastSample: 0,
+    xp: 0,
+    questIndex: 0,
+    completed: QUESTS.map(() => false),
+    advancing: false,
+    questTimer: null,
+    levelUpTimer: null
+  };
+
+  /* ============================================================
+     3. DOM REFERENCES
+     ============================================================ */
+  const $ = (id) => document.getElementById(id);
+  const simSvg = $('simSvg');
+  const massGroup = $('massGroup');
+  const massLabel = $('massLabel');
+  const springPath = $('springPath');
+  const springGlow = $('springGlow');
+  const plusALine = $('plusALine');
+  const minusALine = $('minusALine');
+  const plusALabel = $('plusALabel');
+  const minusALabel = $('minusALabel');
+  const vectorGroup = $('vectorGroup');
+  const fLine = $('fLine');
+  const fLabel = $('fLabel');
+  const aLine = $('aLine');
+  const aLabel = $('aLabel');
+  const circleGroup = $('circleGroup');
+  const refCircle = $('refCircle');
+  const circleH = $('circleH');
+  const circleV = $('circleV');
+  const refDot = $('refDot');
+  const radiusLine = $('radiusLine');
+  const projLine = $('projLine');
+  const shadowDot = $('shadowDot');
+  const trackHit = $('trackHit');
+  const statusChip = $('statusChip');
+  const playBtn = $('playBtn');
+  const playLabel = $('playLabel');
+  const playIcon = $('playIcon');
+  const resetBtn = $('resetBtn');
+  const slowBtn = $('slowBtn');
+  const slowLabel = $('slowLabel');
+  const vectorsToggle = $('vectorsToggle');
+  const circleToggle = $('circleToggle');
+  const ampSlider = $('ampSlider');
+  const massSlider = $('massSlider');
+  const kSlider = $('kSlider');
+  const ampVal = $('ampVal');
+  const massVal = $('massVal');
+  const kVal = $('kVal');
+
+  const eqK = $('eqK');
+  const eqM = $('eqM');
+  const eqOmega = $('eqOmega');
+  const eqOmega2 = $('eqOmega2');
+  const eqPeriod = $('eqPeriod');
+  const eqPeriod2 = $('eqPeriod2');
+  const eqFreq = $('eqFreq');
+  const eqA = $('eqA');
+  const eqPhase = $('eqPhase');
+  const eqX = $('eqX');
+  const eqK2 = $('eqK2');
+  const eqX2 = $('eqX2');
+  const eqF = $('eqF');
+  const eqOmega3 = $('eqOmega3');
+  const eqX3 = $('eqX3');
+  const eqA2 = $('eqA2');
+
+  const roT = $('roT');
+  const roX = $('roX');
+  const roF = $('roF');
+  const roA = $('roA');
+  const roOsc = $('roOsc');
+
+  const questCount = $('questCount');
+  const questTitle = $('questTitle');
+  const questText = $('questText');
+  const questInteraction = $('questInteraction');
+  const questHint = $('questHint');
+  const questProgressBar = $('questProgressBar');
+
+  const rankLetter = $('rankLetter');
+  const rankHex = $('rankHex');
+  const rankName = $('rankName');
+  const xpText = $('xpText');
+  const xpFill = $('xpFill');
+
+  const graphCanvas = $('graphCanvas');
+  const gctx = graphCanvas.getContext('2d');
+
+  /* ============================================================
+     4. PHYSICS + FORMATTING
+     ============================================================ */
+  function omega() { return Math.sqrt(state.k / state.m); }
+  function period() { return 2 * Math.PI / omega(); }
+  function frequency() { return 1 / period(); }
+  function displacement() { return state.A * Math.sin(state.phase); }
+  function force() { return -state.k * displacement(); }
+  function accel() { return -omega() * omega() * displacement(); }
+  function maxForce() { return state.k * state.A; }
+
+  const fmt = (n, d = 2) => {
+    if (!Number.isFinite(n)) return '—';
+    const v = Math.abs(n) < 0.005 ? 0 : n;
+    return v.toFixed(d).replace('-', '−');
+  };
+
+  function springPathD(x1, x2, y, coils, amp) {
+    const len = Math.max(1, x2 - x1);
+    const lead = Math.min(16, len * 0.15);
+    const coilLen = Math.max(1, len - lead * 2);
+    const segs = Math.max(4, coils * 2);
+    const step = coilLen / segs;
+    let d = `M ${x1.toFixed(1)} ${y} L ${(x1 + lead).toFixed(1)} ${y}`;
+    for (let i = 1; i <= segs; i++) {
+      const px = x1 + lead + step * i;
+      const py = y + (i % 2 ? -amp : amp) * (i === segs ? 0 : 1);
+      d += ` L ${px.toFixed(1)} ${py.toFixed(1)}`;
+    }
+    d += ` L ${x2.toFixed(1)} ${y}`;
+    return d;
+  }
+
+  function niceStep(raw) {
+    const pow = Math.pow(10, Math.floor(Math.log10(Math.max(raw, 0.001))));
+    const n = raw / pow;
+    let s;
+    if (n <= 1) s = 1;
+    else if (n <= 2) s = 2;
+    else if (n <= 5) s = 5;
+    else s = 10;
+    return s * pow;
+  }
+
+  /* ============================================================
+     5. SVG SIMULATION RENDER
+     ============================================================ */
+  function renderSim() {
+    const x = displacement();
+    const xPx = x * PX_PER_M;
+    const massCenterX = EQ_X + xPx;
+
+    // mass position
+    massGroup.setAttribute('transform', `translate(${massCenterX.toFixed(2)} ${MASS_Y})`);
+    const massText = `${fmt(state.m)} kg`;
+    if (massLabel.textContent !== massText) massLabel.textContent = massText;
+
+    // spring — coil count adapts to length so it never looks broken
+    const springEnd = massCenterX - MASS_HALF - 2;
+    const coils = Math.max(6, Math.min(16, Math.round((springEnd - WALL_X) / 26)));
+    const d = springPathD(WALL_X, springEnd, MASS_Y, coils, 15);
+    springPath.setAttribute('d', d);
+    springGlow.setAttribute('d', d);
+
+    // amplitude markers
+    const aPx = state.A * PX_PER_M;
+    const px = (EQ_X + aPx).toFixed(1);
+    const mx = (EQ_X - aPx).toFixed(1);
+    plusALine.setAttribute('x1', px);
+    plusALine.setAttribute('x2', px);
+    minusALine.setAttribute('x1', mx);
+    minusALine.setAttribute('x2', mx);
+    plusALabel.setAttribute('x', px);
+    minusALabel.setAttribute('x', mx);
+
+    // force + acceleration vectors (both point toward equilibrium)
+    vectorGroup.style.display = state.showVectors ? '' : 'none';
+    if (state.showVectors) {
+      const len = Math.min(110, Math.abs(xPx));
+      const dir = x >= 0 ? -1 : 1;
+      const endF = massCenterX + dir * len;
+      const show = len > 3;
+      const showLabel = len > 42;
+
+      fLine.style.display = show ? '' : 'none';
+      aLine.style.display = show ? '' : 'none';
+      fLabel.style.display = showLabel ? '' : 'none';
+      aLabel.style.display = showLabel ? '' : 'none';
+
+      fLine.setAttribute('x1', massCenterX.toFixed(1));
+      fLine.setAttribute('x2', endF.toFixed(1));
+      aLine.setAttribute('x1', massCenterX.toFixed(1));
+      aLine.setAttribute('x2', endF.toFixed(1));
+
+      fLabel.setAttribute('x', (endF + dir * 16).toFixed(1));
+      fLabel.setAttribute('text-anchor', dir < 0 ? 'end' : 'start');
+      aLabel.setAttribute('x', (endF + dir * 16).toFixed(1));
+      aLabel.setAttribute('text-anchor', dir < 0 ? 'end' : 'start');
+
+      fLabel.textContent = `F = ${fmt(force())} N`;
+      aLabel.textContent = `a = ${fmt(accel())} m/s²`;
+    }
+
+    // reference circle: uniform circular motion whose shadow is the SHM
+    circleGroup.style.display = state.circle ? '' : 'none';
+    if (state.circle) {
+      const r = Math.max(16, aPx);
+      const theta = state.phase - Math.PI / 2;
+      const dotX = CIRCLE_X + r * Math.cos(theta);
+      const dotY = CIRCLE_Y + r * Math.sin(theta);
+      const shadowX = CIRCLE_X + xPx;
+
+      refCircle.setAttribute('r', r.toFixed(1));
+      circleH.setAttribute('x1', (CIRCLE_X - r).toFixed(1));
+      circleH.setAttribute('x2', (CIRCLE_X + r).toFixed(1));
+      circleV.setAttribute('y1', (CIRCLE_Y - r).toFixed(1));
+      circleV.setAttribute('y2', (CIRCLE_Y + r).toFixed(1));
+
+      refDot.setAttribute('cx', dotX.toFixed(1));
+      refDot.setAttribute('cy', dotY.toFixed(1));
+      radiusLine.setAttribute('x2', dotX.toFixed(1));
+      radiusLine.setAttribute('y2', dotY.toFixed(1));
+      projLine.setAttribute('x1', dotX.toFixed(1));
+      projLine.setAttribute('y1', dotY.toFixed(1));
+      projLine.setAttribute('x2', shadowX.toFixed(1));
+      projLine.setAttribute('y2', CIRCLE_Y);
+      shadowDot.setAttribute('cx', shadowX.toFixed(1));
+      shadowDot.setAttribute('cy', CIRCLE_Y);
+    }
+  }
+
+  /* ============================================================
+     6. LIVE UI UPDATE
+     ============================================================ */
+  function updateUI() {
+    const x = displacement();
+    const F = force();
+    const a = accel();
+    const w = omega();
+    const T = period();
+    const f = frequency();
+
+    // substituted equations
+    eqK.textContent = fmt(state.k);
+    eqM.textContent = fmt(state.m);
+    eqOmega.textContent = fmt(w);
+    eqOmega2.textContent = fmt(w);
+    eqPeriod.textContent = fmt(T);
+    eqPeriod2.textContent = fmt(T);
+    eqFreq.textContent = fmt(f);
+    eqA.textContent = fmt(state.A);
+    eqPhase.textContent = fmt(state.phase);
+    eqX.textContent = fmt(x);
+    eqK2.textContent = fmt(state.k);
+    eqX2.textContent = fmt(x);
+    eqF.textContent = fmt(F);
+    eqOmega3.textContent = fmt(w);
+    eqX3.textContent = fmt(x);
+    eqA2.textContent = fmt(a);
+
+    // readout cards
+    roT.textContent = `${fmt(state.t)} s`;
+    roX.textContent = `${fmt(x)} m`;
+    roF.textContent = `${fmt(F)} N`;
+    roA.textContent = `${fmt(a)} m/s²`;
+    roOsc.textContent = String(state.oscillations);
+
+    // slider badges
+    ampVal.textContent = `${state.A.toFixed(2)} m`;
+    massVal.textContent = `${state.m.toFixed(2)} kg`;
+    kVal.textContent = `${state.k.toFixed(0)} N/m`;
+
+    updateQuestMeter();
+  }
+
+  function updateSliderFill(el) {
+    const min = Number(el.min);
+    const max = Number(el.max);
+    const val = Number(el.value);
+    const pct = ((val - min) / (max - min)) * 100;
+    el.style.setProperty('--fill', `${pct}%`);
+  }
+
+  /* ============================================================
+     7. x–t GRAPH
+     ============================================================ */
+  function drawGraph() {
+    const rect = graphCanvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const W = Math.max(1, Math.round(rect.width));
+    const H = Math.max(1, Math.round(rect.height));
+
+    if (graphCanvas.width !== Math.round(W * dpr) || graphCanvas.height !== Math.round(H * dpr)) {
+      graphCanvas.width = Math.round(W * dpr);
+      graphCanvas.height = Math.round(H * dpr);
+    }
+
+    const ctx = gctx;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    const padL = 52, padR = 16, padT = 24, padB = 28;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    if (plotW < 20 || plotH < 20) return;
+
+    const T = period();
+    const win = Math.max(2.5 * T, 4);
+    const tEnd = Math.max(state.t, win);
+    const tStart = tEnd - win;
+    const yMax = 0.32;
+
+    const xMap = (t) => padL + ((t - tStart) / win) * plotW;
+    const yMap = (v) => padT + plotH / 2 - (v / yMax) * (plotH / 2);
+
+    // plot field
+    ctx.fillStyle = 'rgba(6,12,24,.6)';
+    ctx.fillRect(padL, padT, plotW, plotH);
+
+    // grid
+    ctx.strokeStyle = 'rgba(59,167,255,.09)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 6; i++) {
+      const x = padL + (plotW / 6) * i;
+      ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + plotH); ctx.stroke();
+    }
+    for (let i = 0; i <= 4; i++) {
+      const y = padT + (plotH / 4) * i;
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
+    }
+
+    // zero line
+    ctx.strokeStyle = 'rgba(143,179,217,.35)';
+    ctx.beginPath(); ctx.moveTo(padL, yMap(0)); ctx.lineTo(padL + plotW, yMap(0)); ctx.stroke();
+
+    // amplitude lines
+    const yA = yMap(state.A);
+    ctx.save();
+    ctx.setLineDash([5, 5]);
+    ctx.strokeStyle = 'rgba(125,211,252,.6)';
+    ctx.beginPath(); ctx.moveTo(padL, yA); ctx.lineTo(padL + plotW, yA); ctx.stroke();
+    ctx.strokeStyle = 'rgba(125,211,252,.2)';
+    ctx.beginPath(); ctx.moveTo(padL, yMap(-state.A)); ctx.lineTo(padL + plotW, yMap(-state.A)); ctx.stroke();
+    ctx.restore();
+
+    // period bracket
+    const t0 = Math.floor(tStart / T) * T;
+    const t1 = t0 + T;
+    const bx0 = xMap(t0);
+    const bx1 = xMap(t1);
+    if (bx1 > padL + 2 && bx0 < padL + plotW - 2) {
+      const yb = padT + 10;
+      const x0c = Math.max(padL, bx0);
+      const x1c = Math.min(padL + plotW, bx1);
+      ctx.strokeStyle = 'rgba(196,181,253,.85)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(x0c, yb - 5); ctx.lineTo(x0c, yb + 5);
+      ctx.moveTo(x0c, yb); ctx.lineTo(x1c, yb);
+      ctx.moveTo(x1c, yb - 5); ctx.lineTo(x1c, yb + 5);
+      ctx.stroke();
+      ctx.font = '600 12px Inter, system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      const label = `T = ${T.toFixed(2)} s`;
+      const lx = Math.min(Math.max((x0c + x1c) / 2, padL + 42), padL + plotW - 42);
+      const lw = ctx.measureText(label).width;
+      ctx.fillStyle = 'rgba(6,12,24,.92)';
+      ctx.fillRect(lx - lw / 2 - 5, yb - 20, lw + 10, 15);
+      ctx.fillStyle = '#c4b5fd';
+      ctx.fillText(label, lx, yb - 7);
+    }
+
+    // history curve
+    const pts = state.history.filter(p => p.t >= tStart - 0.1);
+    if (pts.length > 1) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(padL, padT, plotW, plotH);
+      ctx.clip();
+      const grad = ctx.createLinearGradient(padL, 0, padL + plotW, 0);
+      grad.addColorStop(0, '#3BA7FF');
+      grad.addColorStop(1, '#8B5CF6');
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 2.5;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      ctx.shadowColor = 'rgba(59,167,255,.8)';
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      pts.forEach((p, i) => {
+        const px = xMap(p.t);
+        const py = yMap(p.x);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // live point
+    const cx = xMap(state.t);
+    const cy = yMap(displacement());
+    if (cx >= padL && cx <= padL + plotW) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(125,211,252,.32)';
+      ctx.setLineDash([3, 4]);
+      ctx.beginPath(); ctx.moveTo(cx, padT); ctx.lineTo(cx, padT + plotH); ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = '#FFD166';
+      ctx.shadowColor = '#FFD166';
+      ctx.shadowBlur = 12;
+      ctx.beginPath(); ctx.arc(cx, cy, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+
+    // y-axis labels
+    ctx.font = '600 12px Inter, system-ui, sans-serif';
+    ctx.fillStyle = '#7f9cbf';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    [0.30, 0.15, 0, -0.15, -0.30].forEach(v => {
+      ctx.fillText(v === 0 ? '0.00' : fmt(v), padL - 7, yMap(v));
+    });
+
+    // amplitude tag
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#7dd3fc';
+    ctx.fillText('A', padL + plotW - 5, yA + 14);
+
+    // x-axis labels
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.fillStyle = '#7f9cbf';
+    const step = niceStep(win / 5);
+    const first = Math.ceil(tStart / step) * step;
+    for (let t = first; t <= tEnd + 0.001; t += step) {
+      const x = xMap(t);
+      if (x < padL + 10 || x > padL + plotW - 10) continue;
+      ctx.fillText(t.toFixed(2), x, padT + plotH + 8);
+    }
+  }
+
+  /* ============================================================
+     8. QUEST SYSTEM
+     ============================================================ */
+  function renderQuest() {
+    const q = QUESTS[state.questIndex];
+    const pct = Math.round((state.questIndex / QUESTS.length) * 100);
+    questProgressBar.style.width = `${pct}%`;
+    simSvg.classList.toggle('quest-mode', !!q && q.type === 'diagram');
+
+    if (!q) {
+      questCount.textContent = '05 / 05';
+      questTitle.textContent = 'All Quests Cleared';
+      questText.textContent = 'You have earned S-Rank. Keep exploring the simulator or restart the journey.';
+      questHint.textContent = '';
+      questHint.classList.remove('ok');
+      questInteraction.innerHTML = '<button class="btn" id="viewBadgeBtn" type="button">View S-Rank badge</button>';
+      const btn = $('viewBadgeBtn');
+      if (btn) btn.addEventListener('click', showSRank);
+      return;
+    }
+
+    questCount.textContent = `${String(state.questIndex + 1).padStart(2, '0')} / 05`;
+    questTitle.textContent = q.title;
+    questText.textContent = q.text;
+    questHint.textContent = '';
+    questHint.classList.remove('ok');
+    questInteraction.innerHTML = '';
+
+    if (q.type === 'mcq') {
+      q.choices.forEach((choice, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'choice-btn';
+        btn.textContent = choice;
+        btn.addEventListener('click', () => answerMCQ(i, btn));
+        questInteraction.appendChild(btn);
+      });
+    } else if (q.type === 'diagram') {
+      const badge = document.createElement('div');
+      badge.className = 'diagram-badge';
+      badge.innerHTML = '<span style="width:7px;height:7px;border-radius:50%;background:#a78bfa;box-shadow:0 0 10px #a78bfa;flex-shrink:0"></span> Click the far left / right end of the track — or press L / R';
+      questInteraction.appendChild(badge);
+    } else {
+      const meter = document.createElement('div');
+      meter.className = 'quest-meter';
+      meter.innerHTML = '<div class="qm-top"><span id="qmLabel">Current value</span><b id="qmValue">—</b></div><div class="qm-bar"><div id="qmFill"></div></div><div class="qm-top" style="margin:6px 0 0"><span id="qmTarget">Target</span></div>';
+      questInteraction.appendChild(meter);
+      updateQuestMeter();
+    }
+  }
+
+  function updateQuestMeter() {
+    const q = QUESTS[state.questIndex];
+    if (!q || q.type !== 'auto' || !q.meter) return;
+    const label = $('qmLabel');
+    const value = $('qmValue');
+    const fill = $('qmFill');
+    const target = $('qmTarget');
+    if (!label || !value || !fill || !target) return;
+    const m = q.meter();
+    label.textContent = m.label;
+    value.textContent = m.value;
+    target.textContent = m.target;
+    fill.style.width = `${Math.round(m.progress * 100)}%`;
+    fill.style.background = m.progress >= 0.99
+      ? 'linear-gradient(90deg,#4ade80,#22d3ee)'
+      : 'linear-gradient(90deg,#3BA7FF,#8B5CF6)';
+  }
+
+  function showHint(text, ok = false) {
+    questHint.textContent = text;
+    questHint.classList.toggle('ok', ok);
+  }
+
+  function checkAutoQuest() {
+    if (state.advancing) return;
+    const q = QUESTS[state.questIndex];
+    if (!q || q.type !== 'auto' || !q.check) return;
+    if (q.check()) completeQuest();
+  }
+
+  function answerMCQ(index, btn) {
+    const q = QUESTS[state.questIndex];
+    if (!q || q.type !== 'mcq' || state.advancing) return;
+    if (index === q.answer) {
+      if (q.id === 4 && Math.abs(state.A - 0.20) > 0.001) {
+        showHint('Right idea — but first set A = 0.20 m to test it.');
+        return;
+      }
+      btn.classList.add('correct');
+      completeQuest();
+    } else {
+      btn.classList.add('wrong');
+      showHint(q.hint);
+      setTimeout(() => btn.classList.remove('wrong'), 1200);
+    }
+  }
+
+  function completeQuest() {
+    if (state.advancing || state.completed[state.questIndex]) return;
+    const idx = state.questIndex;
+    const q = QUESTS[idx];
+    state.completed[idx] = true;
+    state.advancing = true;
+
+    addXP(q.xp);
+    showToast('QUEST CLEAR', q.title, `+${q.xp} XP`, 'success');
+    questProgressBar.style.width = `${Math.round(((idx + 1) / QUESTS.length) * 100)}%`;
+    showHint('Quest cleared! Preparing the next objective…', true);
+    questInteraction.querySelectorAll('button').forEach(b => { b.disabled = true; });
+
+    state.questTimer = setTimeout(() => {
+      state.questTimer = null;
+      state.advancing = false;
+      if (idx >= QUESTS.length - 1) {
+        state.questIndex = QUESTS.length;
+        renderQuest();
+        showSRank();
+      } else {
+        state.questIndex = idx + 1;
+        renderQuest();
+        showToast('NEW QUEST', QUESTS[state.questIndex].title, `Quest ${state.questIndex + 1} of 5`, 'quest');
+      }
+    }, 1500);
+  }
+
+  function handleDiagramClick(event) {
+    const q = QUESTS[state.questIndex];
+    if (!q || q.type !== 'diagram' || state.advancing) return;
+    const pt = simSvg.createSVGPoint();
+    pt.x = event.clientX;
+    pt.y = event.clientY;
+    const ctm = simSvg.getScreenCTM();
+    if (!ctm) return;
+    const loc = pt.matrixTransform(ctm.inverse());
+    const dx = Math.abs(loc.x - EQ_X);
+    const threshold = Math.max(14, state.A * PX_PER_M * 0.45);
+    if (dx >= threshold && dx <= 250) {
+      completeQuest();
+    } else {
+      showHint('Not there. |a| = ω²|x| — acceleration is greatest where |x| is greatest: at the ends.');
+    }
+  }
+
+  /* ============================================================
+     9. XP / RANK
+     ============================================================ */
+  function rankIndex(xp) {
+    let idx = 0;
+    RANKS.forEach((r, i) => { if (xp >= r.xp) idx = i; });
+    return idx;
+  }
+
+  function addXP(amount) {
+    const before = rankIndex(state.xp);
+    state.xp = Math.min(1000, state.xp + amount);
+    const after = rankIndex(state.xp);
+    updateRankUI();
+    if (after > before && RANKS[after].rank !== 'S') {
+      showLevelUp(RANKS[after]);
+    }
+  }
+
+  function updateRankUI() {
+    const idx = rankIndex(state.xp);
+    const r = RANKS[idx];
+    rankLetter.textContent = r.rank;
+    rankHex.style.setProperty('--rank-color', r.color);
+    rankName.textContent = `RANK ${r.rank} · ${r.name}`;
+    xpText.textContent = `${state.xp} / 1000 XP`;
+    xpFill.style.width = `${(state.xp / 1000) * 100}%`;
+    document.querySelectorAll('.rank-step').forEach((el, i) => {
+      el.classList.toggle('done', i < idx);
+      el.classList.toggle('active', i === idx);
+    });
+  }
+
+  /* ============================================================
+     10. POPUPS
+     ============================================================ */
+  function showToast(title, subtitle, xp, type = 'info') {
+    const wrap = $('toastWrap');
+    const el = document.createElement('div');
+    el.className = `toast ${type}`;
+    const icon = type === 'success' ? '✓' : type === 'quest' ? '!' : 'i';
+    el.innerHTML = `<div class="toast-icon">${icon}</div><div><div class="toast-title"></div><div class="toast-sub"></div>${xp ? `<div class="toast-xp">${xp}</div>` : ''}</div>`;
+    el.querySelector('.toast-title').textContent = title;
+    el.querySelector('.toast-sub').textContent = subtitle;
+    wrap.appendChild(el);
+    while (wrap.children.length > 3) wrap.firstElementChild.remove();
+    setTimeout(() => {
+      el.classList.add('out');
+      setTimeout(() => el.remove(), 320);
+    }, 3800);
+  }
+
+  function showLevelUp(rank) {
+    const el = $('levelUp');
+    el.innerHTML = `<div class="lu-inner"><div class="lu-kicker">LEVEL UP</div><div class="lu-rank">${rank.rank}</div><div class="lu-name">RANK ${rank.rank} · ${rank.name}</div></div>`;
+    el.classList.add('show');
+    if (state.levelUpTimer) clearTimeout(state.levelUpTimer);
+    state.levelUpTimer = setTimeout(() => {
+      state.levelUpTimer = null;
+      el.classList.remove('show');
+    }, 1800);
+  }
+
+  function showSRank() {
+    $('sT').textContent = `${fmt(period())} s`;
+    $('sF').textContent = `${fmt(frequency())} Hz`;
+    $('sFmax').textContent = `${fmt(maxForce())} N`;
+    $('sOsc').textContent = String(state.oscillations);
+    $('srankOverlay').classList.add('show');
+  }
+
+  function resetJourney() {
+    state.xp = 0;
+    state.questIndex = 0;
+    state.completed = QUESTS.map(() => false);
+    state.advancing = false;
+    if (state.questTimer) { clearTimeout(state.questTimer); state.questTimer = null; }
+    if (state.levelUpTimer) { clearTimeout(state.levelUpTimer); state.levelUpTimer = null; }
+    $('levelUp').classList.remove('show');
+    $('srankOverlay').classList.remove('show');
+    updateRankUI();
+    renderQuest();
+    resetSim();
+    showToast('SYSTEM RESET', 'Your hunter journey has restarted.', '', 'quest');
+  }
+
+  /* ============================================================
+     11. CONTROLS
+     ============================================================ */
+  function setPlaying(p) {
+    state.playing = p;
+    playBtn.setAttribute('aria-pressed', String(p));
+    playLabel.textContent = p ? 'Pause' : 'Play';
+    playIcon.innerHTML = p
+      ? '<path d="M10 4H6v16h4M18 4h-4v16h4"/>'
+      : '<path d="M7 4l13 8-13 8V4z"/>';
+    statusChip.classList.toggle('paused', !p);
+    statusChip.innerHTML = `<span class="status-dot"></span> ${p ? 'RUNNING' : 'PAUSED'}`;
+  }
+
+  function resetSim() {
+    state.t = 0;
+    state.phase = 0;
+    state.oscillations = 0;
+    state.history = [];
+    state.lastSample = 0;
+    setPlaying(true);
+    renderSim();
+    updateUI();
+    drawGraph();
+  }
+
+  function onParamsChanged() {
+    updateUI();
+    renderSim();
+    checkAutoQuest();
+  }
+
+  function updateFsUI() {
+    const isFull = !!document.fullscreenElement;
+    $('fsBtn').classList.toggle('is-full', isFull);
+    $('fsLabel').textContent = isFull ? 'Exit' : 'Fullscreen';
+    $('fsBtn').setAttribute('aria-label', isFull ? 'Exit full screen' : 'Enter full screen');
+  }
+
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+      const req = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
+      if (req) {
+        const p = req.call(document.documentElement);
+        if (p && p.catch) p.catch(() => showToast('Fullscreen unavailable', 'Your browser blocked the request.', '', 'info'));
+      } else {
+        showToast('Fullscreen unavailable', 'This browser does not support the Fullscreen API.', '', 'info');
+      }
+    } else {
+      const exit = document.exitFullscreen || document.webkitExitFullscreen;
+      if (exit) exit.call(document);
+    }
+  }
+
+  /* ============================================================
+     12. EVENTS
+     ============================================================ */
+  ampSlider.addEventListener('input', () => {
+    state.A = Number(ampSlider.value);
+    updateSliderFill(ampSlider);
+    onParamsChanged();
+  });
+  massSlider.addEventListener('input', () => {
+    state.m = Number(massSlider.value);
+    updateSliderFill(massSlider);
+    onParamsChanged();
+  });
+  kSlider.addEventListener('input', () => {
+    state.k = Number(kSlider.value);
+    updateSliderFill(kSlider);
+    onParamsChanged();
+  });
+
+  playBtn.addEventListener('click', () => setPlaying(!state.playing));
+  resetBtn.addEventListener('click', resetSim);
+  slowBtn.addEventListener('click', () => {
+    state.slow = !state.slow;
+    slowBtn.classList.toggle('active', state.slow);
+    slowBtn.setAttribute('aria-pressed', String(state.slow));
+    slowLabel.textContent = state.slow ? 'Normal ×1' : 'Slow ×0.25';
+  });
+  vectorsToggle.addEventListener('change', () => {
+    state.showVectors = vectorsToggle.checked;
+    renderSim();
+  });
+  circleToggle.addEventListener('change', () => {
+    state.circle = circleToggle.checked;
+    renderSim();
+  });
+
+  trackHit.addEventListener('click', handleDiagramClick);
+  $('fsBtn').addEventListener('click', toggleFullscreen);
+  document.addEventListener('fullscreenchange', updateFsUI);
+  document.addEventListener('webkitfullscreenchange', updateFsUI);
+  $('sContinue').addEventListener('click', () => $('srankOverlay').classList.remove('show'));
+  $('sRestart').addEventListener('click', resetJourney);
+
+  document.addEventListener('keydown', (e) => {
+    const key = e.key.toLowerCase();
+    const overlayOpen = $('srankOverlay').classList.contains('show');
+
+    if (key === 'f' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      const tag = (document.activeElement && document.activeElement.tagName) || '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      e.preventDefault();
+      toggleFullscreen();
+      return;
+    }
+
+    if (key === 'escape' && overlayOpen) {
+      $('srankOverlay').classList.remove('show');
+      return;
+    }
+
+    if (overlayOpen) return;
+    const q = QUESTS[state.questIndex];
+    if (q && q.type === 'diagram' && !state.advancing && (key === 'l' || key === 'r')) {
+      e.preventDefault();
+      completeQuest();
+    }
+  });
+
+  /* ============================================================
+     13. ANIMATION LOOP
+     ============================================================ */
+  let lastTime = performance.now();
+  let uiAccum = 0;
+  let graphAccum = 0;
+
+  function loop(now) {
+    const dt = Math.min((now - lastTime) / 1000, 0.05);
+    lastTime = now;
+
+    if (state.playing) {
+      const speed = state.slow ? 0.25 : 1;
+      state.phase += omega() * dt * speed;
+      state.t += dt * speed;
+
+      if (state.t - state.lastSample >= 0.025) {
+        state.history.push({ t: state.t, x: displacement() });
+        state.lastSample = state.t;
+        if (state.history.length > 6000) state.history.shift();
+      }
+
+      const osc = Math.floor(state.phase / (2 * Math.PI));
+      if (osc !== state.oscillations) state.oscillations = osc;
+    }
+
+    renderSim();
+
+    uiAccum += dt;
+    if (uiAccum >= 0.066) {
+      updateUI();
+      uiAccum = 0;
+    }
+
+    graphAccum += dt;
+    if (graphAccum >= 0.033) {
+      drawGraph();
+      graphAccum = 0;
+    }
+
+    requestAnimationFrame(loop);
+  }
+
+  /* ============================================================
+     14. INIT
+     ============================================================ */
+  function init() {
+    updateSliderFill(ampSlider);
+    updateSliderFill(massSlider);
+    updateSliderFill(kSlider);
+    updateRankUI();
+    renderQuest();
+    setPlaying(true);
+    renderSim();
+    updateUI();
+    drawGraph();
+    requestAnimationFrame(loop);
+    setTimeout(() => {
+      showToast('SYSTEM ONLINE', 'Welcome, Hunter. Quest 1 is active.', '', 'quest');
+    }, 800);
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
